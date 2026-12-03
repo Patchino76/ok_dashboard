@@ -275,6 +275,7 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
   const oreData = useMillTag("Ore", millNumber, isOpen);
   const waterMillData = useMillTag("WaterMill", millNumber, isOpen);
   const powerData = useMillTag("Power", millNumber, isOpen);
+  const motorAmpData = useMillTag("MotorAmp", millNumber, isOpen);
   const zumpfLevelData = useMillTag("ZumpfLevel", millNumber, isOpen);
   const waterZumpfData = useMillTag("WaterZumpf", millNumber, isOpen);
   const pumpRPMData = useMillTag("PumpRPM", millNumber, isOpen);
@@ -344,6 +345,14 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
                 <stop offset="0%" stopColor="#fcd34d" />
                 <stop offset="100%" stopColor="#b45309" />
               </linearGradient>
+              <radialGradient id="pumpBody" cx="40%" cy="35%" r="75%">
+                <stop offset="0%" stopColor="#4d86a8" />
+                <stop offset="100%" stopColor="#1f4e6b" />
+              </radialGradient>
+              <radialGradient id="drum" cx="40%" cy="35%" r="80%">
+                <stop offset="0%" stopColor="#94a3b8" />
+                <stop offset="100%" stopColor="#334155" />
+              </radialGradient>
               <linearGradient id="cyc" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stopColor="#334155" />
                 <stop offset="45%" stopColor="#94a3b8" />
@@ -356,6 +365,22 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
               <clipPath id="drumWindow">
                 <circle cx="360" cy="230" r="54" />
               </clipPath>
+              <radialGradient id="housing" cx="40%" cy="35%" r="75%">
+                <stop offset="0%" stopColor="#f1f5f9" />
+                <stop offset="100%" stopColor="#94a3b8" />
+              </radialGradient>
+              <radialGradient id="brassR" cx="40%" cy="35%" r="70%">
+                <stop offset="0%" stopColor="#fde68a" />
+                <stop offset="100%" stopColor="#92400e" />
+              </radialGradient>
+              <clipPath id="motorWindow">
+                <ellipse cx="560" cy="230" rx="21" ry="32" />
+              </clipPath>
+              <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#fde68a" />
+                <stop offset="50%" stopColor="#ca8a04" />
+                <stop offset="100%" stopColor="#854d0e" />
+              </linearGradient>
               <clipPath id="tankClip">
                 <rect x="384" y="414" width="112" height="102" rx="6" />
               </clipPath>
@@ -364,19 +389,19 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
             <rect x="0" y="20" width="1000" height="700" fill="url(#dots)" />
 
             {/* PIPES */}
-            <Pipe d="M 100 124 V 290 H 250" color={COLORS.slurry} flowing={running && oreOn} />
+            <Pipe d="M 140 124 V 290 H 250" color={COLORS.slurry} flowing={running && oreOn} />
             <Pipe d="M 840 186 H 215 V 290" color={COLORS.slurry} flowing={running} width={10} />
-            <Pipe d="M 500 650 H 960 V 88 H 866" color={COLORS.slurry} flowing={pumpRunning} width={10} />
+            <Pipe d="M 582 608 V 572 H 960 V 88 H 866" color={COLORS.slurry} flowing={pumpRunning} width={10} />
             <Pipe d="M 840 53 V 42 H 985" color={COLORS.fine} flowing={running} width={10} />
             <g transform="translate(0,60)">
               <Pipe d="M 160 322 H 215 V 230" color={COLORS.water} flowing={running && waterMillOn} width={8} />
-              <Pipe d="M 430 305 V 414" color={COLORS.slurry} flowing={running} />
+              <Pipe d="M 430 270 V 414" color={COLORS.slurry} flowing={running} />
               <Pipe d="M 130 480 H 384" color={COLORS.water} flowing={waterZumpfOn} width={8} />
-              <Pipe d="M 440 516 V 546" color={COLORS.slurry} flowing={pumpRunning} width={10} />
+              <Pipe d="M 440 520 V 610 H 527" color={COLORS.slurry} flowing={pumpRunning} width={10} />
             </g>
 
             {/* HOPPER */}
-            <g transform="translate(23,62)">
+            <g transform="translate(63,62)">
               {[0, 1, 2, 3].map((i) => (
                 <g key={i} transform={`translate(${i * 40},0)`}>
                   <path d="M 0 0 H 34 L 26 52 H 8 Z" fill="#0f172a" stroke="#64748b" strokeWidth={2} strokeLinejoin="round" />
@@ -388,54 +413,90 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
               <rect x={0} y={56} width={154} height={8} rx={3} fill="#334155" stroke="#0f172a" />
               <Label x={77} y={-8}>БУНКЕРИ</Label>
             </g>
-            <ValueCard x={30} y={165} w={140} label="РАЗХОД РУДА" value={fmt(oreData, 0)} unit="t/h" accent={COLORS.slurry} />
+            <ValueCard x={8} y={165} w={118} label="РАЗХОД РУДА" value={fmt(oreData, 0)} unit="t/h" accent={COLORS.slurry} />
 
             <g transform="translate(0,60)">
             <ValueCard x={30} y={300} w={130} label="ВОДА В МЕЛНИЦАТА" value={fmt(waterMillData, 1)} unit="m³/h" />
 
             {/* BALL MILL */}
             <g>
-              <rect x={232} y={212} width={20} height={36} rx={4} fill="#475569" stroke="#0f172a" strokeWidth={2} />
-              <rect x={468} y={212} width={20} height={36} rx={4} fill="#475569" stroke="#0f172a" strokeWidth={2} />
-              <rect x={250} y={150} width={220} height={160} rx={30} fill="url(#shell)" stroke="#0f172a" strokeWidth={2} />
-              <rect x={290} y={150} width={14} height={160} fill="#334155" fillOpacity={0.7} />
-              <rect x={416} y={150} width={14} height={160} fill="#334155" fillOpacity={0.7} />
-              {[165, 190, 215, 240, 265, 290].map((y) => (
-                <g key={y}>
-                  <circle cx={297} cy={y} r={2.2} fill="#0f172a" />
-                  <circle cx={423} cy={y} r={2.2} fill="#0f172a" />
-                </g>
-              ))}
+              <rect x={240} y={213} width={44} height={34} rx={4} fill="#475569" stroke="#0f172a" strokeWidth={2} />
+              <rect x={446} y={213} width={44} height={34} rx={4} fill="#475569" stroke="#0f172a" strokeWidth={2} />
+              <path d="M 330 296 L 390 296 L 404 322 L 316 322 Z" fill="#334155" stroke="#0f172a" strokeWidth={2} />
+              <rect x={296} y={322} width={128} height={9} rx={2} fill="#0b1220" stroke="#334155" />
+              <circle cx={360} cy={230} r={88} fill="none" stroke="#64748b" strokeWidth={7} strokeDasharray="3.2 2.4" />
+              <circle cx={360} cy={230} r={84} fill="none" stroke="#0f172a" strokeWidth={2} />
+              <circle cx={360} cy={230} r={82} fill="url(#drum)" stroke="#0f172a" strokeWidth={2} />
+              {Array.from({ length: 12 }, (_, i) => {
+                const a = (i * Math.PI) / 6;
+                return (
+                  <line key={i} x1={360 + 62 * Math.cos(a)} y1={230 + 62 * Math.sin(a)} x2={360 + 82 * Math.cos(a)} y2={230 + 82 * Math.sin(a)} stroke="#1e293b" strokeWidth={2} />
+                );
+              })}
+              {Array.from({ length: 24 }, (_, i) => {
+                const a = (i * Math.PI) / 12 + 0.13;
+                return <circle key={i} cx={360 + 73 * Math.cos(a)} cy={230 + 73 * Math.sin(a)} r={1.9} fill="#0f172a" stroke="#cbd5e1" strokeWidth={0.6} />;
+              })}
+              <circle cx={360} cy={230} r={66} fill="none" stroke="#475569" strokeWidth={2} />
               <circle cx={360} cy={230} r={60} fill="#0b1220" stroke="#64748b" strokeWidth={3} />
               <g clipPath="url(#drumWindow)">
                 <circle cx={360} cy={230} r={54} fill="#111827" />
                 <MillCharge cx={360} cy={230} on={running} />
               </g>
-              <Label x={340} y={332} fill="#fbbf24" fontSize={14}>ТОПКОВА МЕЛНИЦА</Label>
+              <Label x={410} y={350} textAnchor="end" fill="#fbbf24" fontSize={14}>ТОПКОВА МЕЛНИЦА</Label>
             </g>
 
             {/* MOTOR */}
             <g>
-              <rect x={488} y={224} width={52} height={12} fill="#64748b" stroke="#0f172a" />
-              <circle cx={500} cy={230} r={9} fill="#475569" stroke="#94a3b8" strokeWidth={2} />
-              <rect x={530} y={190} width={120} height={80} rx={14} fill="url(#motor)" stroke="#78350f" strokeWidth={2} />
-              {[548, 566, 584, 602, 620].map((x) => (
-                <rect key={x} x={x} y={197} width={5} height={66} rx={2} fill="#78350f" opacity={0.35} />
-              ))}
-              <rect x={520} y={270} width={140} height={10} rx={3} fill="#334155" stroke="#0f172a" />
-              <circle cx={650} cy={230} r={12} fill="#78350f" />
-              <g>
-                <Spin cx={650} cy={230} dur={0.6} on={running} />
-                {[0, 90, 180, 270].map((a) => (
-                  <line key={a} x1={650} y1={230} x2={650 + 10 * Math.cos((a * Math.PI) / 180)} y2={230 + 10 * Math.sin((a * Math.PI) / 180)} stroke="#fde68a" strokeWidth={2.5} />
-                ))}
+              <rect x={490} y={223} width={44} height={14} rx={3} fill="url(#brass)" stroke="#0f172a" />
+              <rect x={506} y={218} width={8} height={24} rx={2} fill="#94a3b8" stroke="#0f172a" />
+              <rect x={518} y={278} width={114} height={8} rx={1} fill="#0b1220" stroke="#334155" />
+              <rect x={522} y={268} width={16} height={10} fill="#9ca3af" stroke="#0f172a" />
+              <rect x={612} y={268} width={16} height={10} fill="#9ca3af" stroke="#0f172a" />
+              <path d="M 528 232 L 524 270 H 626 L 622 232 Z" fill="#b6c0cb" stroke="#64748b" />
+              <circle cx={575} cy={230} r={48} fill="url(#housing)" stroke="#64748b" strokeWidth={2} />
+              <line x1={575} y1={182} x2={575} y2={206} stroke="#64748b" strokeWidth={1.5} />
+              <circle cx={575} cy={186} r={1.2} fill="#475569" />
+              <circle cx={575} cy={196} r={1.2} fill="#475569" />
+              <circle cx={575} cy={230} r={38} fill="#1a0f0f" stroke="#94a3b8" strokeWidth={3} />
+              <g transform="translate(575,230)">
+                <g>
+                  <Spin cx={0} cy={0} dur={1.4} on={running} />
+                  <circle r={35} fill="#dc2626" />
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <rect key={i} x={-3.5} y={-33} width={7} height={17} rx={2} fill="#e5e7eb" opacity={0.85} transform={`rotate(${i * 36})`} />
+                  ))}
+                  <circle r={35} fill="none" stroke="#7f1d1d" strokeWidth={2} />
+                </g>
               </g>
-              <Label x={590} y={178} fill="#fbbf24">ДВИГАТЕЛ</Label>
+              {Array.from({ length: 8 }, (_, i) => (
+                <line
+                  key={i}
+                  x1={575 + 14 * Math.cos((i * Math.PI) / 4 + 0.39)}
+                  y1={230 + 14 * Math.sin((i * Math.PI) / 4 + 0.39)}
+                  x2={575 + 37 * Math.cos((i * Math.PI) / 4 + 0.39)}
+                  y2={230 + 37 * Math.sin((i * Math.PI) / 4 + 0.39)}
+                  stroke="#e2e8f0"
+                  strokeWidth={1.6}
+                />
+              ))}
+              <line x1={562} y1={248} x2={528} y2={273} stroke="#94a3b8" strokeWidth={3} />
+              <line x1={588} y1={248} x2={622} y2={273} stroke="#94a3b8" strokeWidth={3} />
+              <path d="M 556 278 L 560 246 H 590 L 594 278 Z" fill="#d1d5db" stroke="#64748b" />
+              <circle cx={575} cy={230} r={17} fill="#cbd5e1" stroke="#64748b" strokeWidth={1.5} />
+              <circle cx={575} cy={230} r={12} fill="#9ca3af" stroke="#64748b" />
+              <circle cx={575} cy={230} r={8} fill="url(#brassR)" stroke="#78350f" />
+              <g>
+                <Spin cx={575} cy={230} dur={0.7} on={running} />
+                <circle cx={575} cy={225.5} r={2} fill="#fffbeb" opacity={0.9} />
+              </g>
+              <Label x={575} y={172} fill="#fbbf24">ДВИГАТЕЛ</Label>
             </g>
             <ValueCard x={540} y={290} w={100} label="МОЩНОСТ" value={fmt(powerData, 0)} unit="kW" accent="#fbbf24" />
+            <ValueCard x={650} y={290} w={100} label="ТОК" value={fmt(motorAmpData, 1)} unit="A" accent="#fbbf24" />
 
             <Label x={460} y={118} fontSize={11} fill={COLORS.slurry}>СЛИВ</Label>
-            <Label x={720} y={574} fontSize={11} fill={COLORS.slurry}>ПУЛП КЪМ ХЦ</Label>
+            <Label x={800} y={536} fontSize={11} fill={COLORS.slurry}>ПУЛП КЪМ ХЦ</Label>
 
             {/* SUMP */}
             <g>
@@ -447,56 +508,97 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
                   </path>
                 </g>
               </g>
-              <Label x={440} y={402} fontSize={11}>ЗУМПФ</Label>
+              <Label x={472} y={402} fontSize={11}>ЗУМПФ</Label>
             </g>
             <ValueCard x={515} y={440} w={100} label="НИВО" value={fmt(zumpfLevelData, 0)} unit="mm" />
             <ValueCard x={20} y={456} w={110} label="ВОДА В ЗУМПФ" value={fmt(waterZumpfData, 1)} unit="m³/h" />
 
             {/* PUMP */}
-            <g transform="translate(440,590)">
-              <rect x={-150} y={34} width={210} height={8} rx={3} fill="#334155" stroke="#0f172a" />
-              <rect x={-150} y={-22} width={56} height={44} rx={8} fill="url(#motor)" stroke="#78350f" strokeWidth={2} />
-              {[-140, -130, -120, -110, -102].map((x) => (
-                <rect key={x} x={x} y={-17} width={3} height={34} rx={1} fill="#78350f" opacity={0.35} />
-              ))}
-              <rect x={-96} y={-9} width={10} height={18} rx={2} fill="#64748b" stroke="#0f172a" />
-              <rect x={-86} y={-4} width={30} height={8} fill="#94a3b8" stroke="#0f172a" />
-              <rect x={-64} y={-14} width={34} height={28} rx={5} fill="#475569" stroke="#0f172a" strokeWidth={2} />
-              <rect x={-9} y={-44} width={18} height={16} fill="#475569" stroke="#0f172a" strokeWidth={1.5} />
-              <rect x={-14} y={-48} width={28} height={5} rx={1} fill="#64748b" stroke="#0f172a" />
-              <rect x={18} y={-9} width={34} height={18} fill="#475569" stroke="#0f172a" strokeWidth={1.5} />
-              <rect x={50} y={-13} width={6} height={26} rx={1} fill="#64748b" stroke="#0f172a" />
-              <circle r={31} fill="#1e293b" stroke="#38bdf8" strokeWidth={2.5} />
-              <circle r={31} fill="none" stroke="#0f172a" strokeWidth={1} strokeDasharray="2 5" />
-              {[0, 90, 180, 270].map((a) => (
-                <circle key={a} cx={27 * Math.cos((a * Math.PI) / 180)} cy={27 * Math.sin((a * Math.PI) / 180)} r={2} fill="#94a3b8" />
-              ))}
-              <circle r={23} fill="#0b1220" stroke="#475569" />
-              <g>
-                <Spin cx={0} cy={0} dur={1} on={pumpRunning} />
-                {[0, 60, 120, 180, 240, 300].map((a) => (
-                  <path
-                    key={a}
-                    d={`M 0 0 L ${16 * Math.cos(((a - 20) * Math.PI) / 180)} ${16 * Math.sin(((a - 20) * Math.PI) / 180)} Q ${21 * Math.cos((a * Math.PI) / 180)} ${21 * Math.sin((a * Math.PI) / 180)} ${16 * Math.cos(((a + 20) * Math.PI) / 180)} ${16 * Math.sin(((a + 20) * Math.PI) / 180)} Z`}
-                    fill="#38bdf8"
-                    opacity={0.85}
-                  />
+            <g>
+              <rect x={470} y={652} width={270} height={8} rx={3} fill="#334155" stroke="#0f172a" />
+              <g transform="translate(-40,0)">
+                <rect x={696} y={644} width={14} height={8} fill="#475569" stroke="#0f172a" />
+                <rect x={742} y={644} width={14} height={8} fill="#475569" stroke="#0f172a" />
+                <rect x={688} y={604} width={8} height={42} rx={2} fill="#92400e" stroke="#0f172a" />
+                <rect x={696} y={606} width={58} height={38} rx={5} fill="url(#motor)" stroke="#78350f" strokeWidth={1.5} />
+                {Array.from({ length: 10 }, (_, i) => (
+                  <rect key={i} x={700 + i * 5.4} y={608} width={2.4} height={34} rx={1} fill="#78350f" opacity={0.4} />
                 ))}
+                <rect x={696} y={606} width={58} height={5} rx={2} fill="#fde68a" opacity={0.35} />
+                <rect x={754} y={610} width={18} height={30} rx={7} fill="#92400e" stroke="#0f172a" />
+                {[618, 625, 632].map((y) => (
+                  <line key={y} x1={757} y1={y} x2={769} y2={y} stroke="#0f172a" strokeWidth={1.5} opacity={0.7} />
+                ))}
+                <rect x={716} y={594} width={24} height={13} rx={2} fill="#475569" stroke="#0f172a" />
+                <circle cx={720} cy={600} r={1.5} fill="#cbd5e1" />
+                <circle cx={736} cy={600} r={1.5} fill="#cbd5e1" />
+                <rect x={674} y={622} width={16} height={6} fill="#cbd5e1" stroke="#0f172a" />
               </g>
-              <circle r={5} fill="#475569" stroke="#38bdf8" strokeWidth={2} />
+              <line x1={634} y1={611} x2={560} y2={590} stroke="#0f172a" strokeWidth={6} />
+              <line x1={634} y1={639} x2={560} y2={630} stroke="#0f172a" strokeWidth={6} />
+              {pumpRunning && (
+                <>
+                  <line x1={634} y1={611} x2={560} y2={590} stroke="#64748b" strokeWidth={2} className="flow rev" />
+                  <line x1={634} y1={639} x2={560} y2={630} stroke="#64748b" strokeWidth={2} className="flow" />
+                </>
+              )}
+              <g transform="translate(-40,0)">
+                <circle cx={674} cy={625} r={16} fill="#475569" stroke="#0f172a" strokeWidth={2} />
+                <circle cx={674} cy={625} r={10} fill="#334155" stroke="#94a3b8" />
+                <g>
+                  <Spin cx={674} cy={625} dur={0.5} on={pumpRunning} />
+                  {[0, 120, 240].map((a) => (
+                    <line key={a} x1={674} y1={625} x2={674 + 9 * Math.cos((a * Math.PI) / 180)} y2={625 + 9 * Math.sin((a * Math.PI) / 180)} stroke="#cbd5e1" strokeWidth={2} />
+                  ))}
+                </g>
+              </g>
+              <g transform="translate(560,610) scale(0.75)">
+                <rect x={14} y={-80} width={30} height={50} fill="#1f4e6b" stroke="#0f2a3b" strokeWidth={1.5} />
+                <rect x={8} y={-84} width={42} height={6} rx={1} fill="#d1d5db" stroke="#0f172a" />
+                {[-54, -4, 46].map((a, i) => {
+                  const ang = ([-100, 175, 5][i] * Math.PI) / 180;
+                  return (
+                    <g key={i}>
+                      <circle cx={48 * Math.cos(ang)} cy={48 * Math.sin(ang)} r={7} fill="#1f4e6b" stroke="#0f2a3b" strokeWidth={1.5} />
+                      <circle cx={48 * Math.cos(ang)} cy={48 * Math.sin(ang)} r={2.5} fill="#0b1220" />
+                    </g>
+                  );
+                })}
+                <circle r={44} fill="url(#pumpBody)" stroke="#0f2a3b" strokeWidth={2} />
+                <circle r={36} fill="none" stroke="#0f2a3b" strokeWidth={1} opacity={0.6} />
+                {Array.from({ length: 8 }, (_, i) => (
+                  <line key={i} x1={0} y1={0} x2={0} y2={-36} stroke="#163a52" strokeWidth={3} transform={`rotate(${i * 45 + 22})`} />
+                ))}
+                {Array.from({ length: 12 }, (_, i) => (
+                  <circle key={i} cx={32 * Math.cos((i * Math.PI) / 6)} cy={32 * Math.sin((i * Math.PI) / 6)} r={2} fill="#cbd5e1" />
+                ))}
+                <circle r={21} fill="#e5e7eb" stroke="#64748b" />
+                {Array.from({ length: 8 }, (_, i) => (
+                  <circle key={i} cx={16.5 * Math.cos((i * Math.PI) / 4)} cy={16.5 * Math.sin((i * Math.PI) / 4)} r={1.6} fill="#475569" />
+                ))}
+                <circle r={12.5} fill="#6b7280" />
+                <circle r={10} fill="#0b1220" />
+                <g>
+                  <Spin cx={0} cy={0} dur={0.8} on={pumpRunning} />
+                  {[0, 120, 240].map((a) => (
+                    <path key={a} d="M 0 0 Q 4 -3 9 -2 Q 6 3 0 3 Z" fill="#38bdf8" opacity={0.9} transform={`rotate(${a})`} />
+                  ))}
+                  <circle r={2.5} fill="#475569" />
+                </g>
+              </g>
             </g>
-            <Label x={440} y={640} fontSize={11}>ПОМПА</Label>
-            <ValueCard x={150} y={566} w={110} label="ОБОРОТИ" value={fmt(pumpRPMData, 0)} unit="rpm" />
+            <Label x={478} y={596} fontSize={11}>ПОМПА</Label>
+            <ValueCard x={310} y={560} w={110} label="ОБОРОТИ" value={fmt(pumpRPMData, 0)} unit="rpm" />
 
             <SensorPanel
               x={690}
-              y={400}
+              y={380}
               w={220}
               title="СЕНЗОРИ ПРЕДИ ЦИКЛОН"
               accent={COLORS.water}
               rows={[
                 ["Дебит пулп", fmt(pulpHCData, 0), "m³/h"],
-                ["Налягане", fmt(pressureHCData, 1), "bar"],
+                ["Налягане", fmt(pressureHCData, 2), "bar"],
                 ["Плътност", fmt(densityHCData, 0), "kg/m³"],
               ]}
             />
