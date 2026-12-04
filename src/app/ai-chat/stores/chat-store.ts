@@ -2,6 +2,14 @@ import { create } from "zustand";
 import { apiFetch } from "./api-client";
 import { getCurrentRole, useRoleStore } from "./role-store";
 
+const randomUUID = (): string =>
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+      });
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export interface ProgressMessage {
@@ -272,7 +280,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   // ── Conversation management ──────────────────────────────────────────────
 
   createConversation: (title?: string) => {
-    const id = crypto.randomUUID();
+    const id = randomUUID();
     const conv: Conversation = {
       id,
       title: title || "Нов анализ",
@@ -345,7 +353,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   addMessage: (msg) => {
     const newMsg: ChatMessage = {
       ...msg,
-      id: crypto.randomUUID(),
+      id: randomUUID(),
       timestamp: new Date().toISOString(),
     };
     set((s) => {
@@ -931,7 +939,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       }
       // Stub — messages will be lazily hydrated when the user opens it.
       return {
-        id: crypto.randomUUID(),
+        id: randomUUID(),
         title: s.title || (s.question || "").slice(0, 50) || "Анализ",
         createdAt: s.started_at,
         messages: [],
@@ -994,13 +1002,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
       }
 
       const userMsg: ChatMessage = {
-        id: crypto.randomUUID(),
+        id: randomUUID(),
         role: "user",
         content: conv.question || data.question || "",
         timestamp: data.started_at || new Date().toISOString(),
       };
       const assistantMsg: ChatMessage = {
-        id: crypto.randomUUID(),
+        id: randomUUID(),
         role: "assistant",
         content:
           data.final_answer ||

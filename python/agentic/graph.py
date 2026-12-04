@@ -37,7 +37,7 @@ from langgraph.graph import StateGraph, MessagesState, END, START
 from langgraph.types import Send
 
 # GEMINI_MODEL = "gemini-3.1-flash-lite-preview"
-GEMINI_MODEL = "gemini-3.5-flash"
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 # Optional model tiering: use a stronger model only where it pays off (the
 # reporter, which synthesizes the final Bulgarian report). Defaults to the base
 # model so behavior is unchanged unless GEMINI_REPORTER_MODEL is set (or the
@@ -1169,6 +1169,11 @@ def build_followup_graph(
         leading_sys, rest = _split_leading_system(state["messages"])
         focused = leading_sys + rest[-30:]
         messages = [SystemMessage(content=system)] + focused
+
+        # Gemini rejects requests whose last turn is a model turn (the router
+        # marker is an AIMessage), so end with a user turn.
+        if isinstance(messages[-1], AIMessage) and not getattr(messages[-1], "tool_calls", None):
+            messages.append(HumanMessage(content=f"Proceed with the task: {instruction or 'Answer the user question.'}"))
 
         try:
             response = followup_llm.invoke(messages)
