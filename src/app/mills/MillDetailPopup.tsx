@@ -285,6 +285,7 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
   const psi80Data = useMillTag("PSI80", millNumber, isOpen);
   const psi200Data = useMillTag("PSI200", millNumber, isOpen);
 
+  const sumpFrac = Math.min(1, Math.max(0, Number(zumpfLevelData?.value ?? 0) / 2000)) || 0;
   const hasData = powerData?.value !== undefined && powerData?.value !== null;
   const running = hasData && Number(powerData.value) > 5;
   const pumpRunning = Number(pumpRPMData?.value ?? 0) > 5;
@@ -419,7 +420,7 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
             <ValueCard x={30} y={300} w={130} label="ВОДА В МЕЛНИЦАТА" value={fmt(waterMillData, 1)} unit="m³/h" />
 
             {/* BALL MILL */}
-            <g>
+            <g transform="translate(360,238) scale(1.15) translate(-360,-230)">
               <rect x={240} y={213} width={44} height={34} rx={4} fill="#475569" stroke="#0f172a" strokeWidth={2} />
               <rect x={446} y={213} width={44} height={34} rx={4} fill="#475569" stroke="#0f172a" strokeWidth={2} />
               <path d="M 330 296 L 390 296 L 404 322 L 316 322 Z" fill="#334155" stroke="#0f172a" strokeWidth={2} />
@@ -443,13 +444,13 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
                 <circle cx={360} cy={230} r={54} fill="#111827" />
                 <MillCharge cx={360} cy={230} on={running} />
               </g>
-              <Label x={410} y={350} textAnchor="end" fill="#fbbf24" fontSize={14}>ТОПКОВА МЕЛНИЦА</Label>
             </g>
+            <Label x={410} y={374} textAnchor="end" fill="#fbbf24" fontSize={14}>ТОПКОВА МЕЛНИЦА</Label>
 
             {/* MOTOR */}
-            <g>
-              <rect x={490} y={223} width={44} height={14} rx={3} fill="url(#brass)" stroke="#0f172a" />
-              <rect x={506} y={218} width={8} height={24} rx={2} fill="#94a3b8" stroke="#0f172a" />
+            <g transform="translate(575,230) scale(0.75) translate(-575,-230)">
+              <rect x={490} y={223} width={56} height={14} rx={3} fill="url(#brass)" stroke="#0f172a" />
+              <rect x={518} y={218} width={8} height={24} rx={2} fill="#94a3b8" stroke="#0f172a" />
               <rect x={518} y={278} width={114} height={8} rx={1} fill="#0b1220" stroke="#334155" />
               <rect x={522} y={268} width={16} height={10} fill="#9ca3af" stroke="#0f172a" />
               <rect x={612} y={268} width={16} height={10} fill="#9ca3af" stroke="#0f172a" />
@@ -490,8 +491,8 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
                 <Spin cx={575} cy={230} dur={0.7} on={running} />
                 <circle cx={575} cy={225.5} r={2} fill="#fffbeb" opacity={0.9} />
               </g>
-              <Label x={575} y={172} fill="#fbbf24">ДВИГАТЕЛ</Label>
             </g>
+            <Label x={575} y={184} fill="#fbbf24" fontSize={11}>ДВИГАТЕЛ</Label>
             <ValueCard x={540} y={290} w={100} label="МОЩНОСТ" value={fmt(powerData, 0)} unit="kW" accent="#fbbf24" />
             <ValueCard x={650} y={290} w={100} label="ТОК" value={fmt(motorAmpData, 1)} unit="A" accent="#fbbf24" />
 
@@ -502,8 +503,8 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
             <g>
               <rect x={380} y={410} width={120} height={110} rx={10} fill="#0b1220" stroke="#64748b" strokeWidth={2} />
               <g clipPath="url(#tankClip)">
-                <g transform="translate(384,440)">
-                  <path d={`M -40 0 q 10 -5 20 0 ${"t 20 0 ".repeat(9)} V 90 H -40 Z`} fill="url(#liquid)">
+                <g style={{ transform: `translate(384px, ${516 - sumpFrac * 102}px)`, transition: "transform 1.2s ease-in-out" }}>
+                  <path d={`M -40 0 q 10 -5 20 0 ${"t 20 0 ".repeat(9)} V 110 H -40 Z`} fill="url(#liquid)">
                     <animateTransform attributeName="transform" type="translate" from="0 0" to="40 0" dur="2.4s" repeatCount="indefinite" />
                   </path>
                 </g>
