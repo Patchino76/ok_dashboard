@@ -928,6 +928,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 489,
@@ -937,6 +939,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 492,
@@ -946,6 +950,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 495,
@@ -955,6 +961,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 498,
@@ -964,6 +972,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 501,
@@ -973,6 +983,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 458,
@@ -982,6 +994,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 470,
@@ -991,6 +1005,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 477,
@@ -1000,6 +1016,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 480,
@@ -1009,6 +1027,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 484,
@@ -1018,6 +1038,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
     {
       id: 3747,
@@ -1027,6 +1049,8 @@ export const millsTags = {
       precision: 0,
       group: "Мелнично",
       icon: "level",
+      alarmLow: 300,
+      alarmHigh: 1800,
     },
   ],
   // PressureHC tags for each mill
@@ -1261,6 +1285,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 2160,
@@ -1270,6 +1295,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 2609,
@@ -1279,6 +1305,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 2726,
@@ -1288,6 +1315,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 2217,
@@ -1297,6 +1325,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 2777,
@@ -1306,6 +1335,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 2837,
@@ -1315,6 +1345,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 1833,
@@ -1324,6 +1355,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 2485,
@@ -1333,6 +1365,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 2434,
@@ -1342,6 +1375,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 2670,
@@ -1351,6 +1385,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
     {
       id: 3755,
@@ -1360,6 +1395,7 @@ export const millsTags = {
       precision: 1,
       group: "Мелнично",
       icon: "pump",
+      alarmLow: 5,
     },
   ],
   // PumpRPM tags for each mill

@@ -10,9 +10,10 @@ interface TrendChartOreProps {
   };
   min?: number;
   max?: number;
+  unit?: string;
 }
 
-export const TrendChartOre: React.FC<TrendChartOreProps> = ({ data, min, max }) => {
+export const TrendChartOre: React.FC<TrendChartOreProps> = ({ data, min, max, unit = "t/h" }) => {
   // Convert incoming data to a format suitable for the chart
   const convertedData = useMemo(() => {
     if (!data.values || !data.timestamps || data.values.length === 0) {
@@ -35,7 +36,7 @@ export const TrendChartOre: React.FC<TrendChartOreProps> = ({ data, min, max }) 
       showRegression={true}
       min={min}
       max={max}
-      unit="t/h"
+      unit={unit}
     />
   );
 };

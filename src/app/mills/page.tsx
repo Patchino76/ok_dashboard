@@ -1,15 +1,11 @@
 "use client";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import MillDetailPopup from "./MillDetailPopup";
 import { MillCard } from "./MillCard";
+import { MillsOverview } from "./MillsOverview";
+import { MillsTable } from "./MillsTable";
 import { millsNames } from "@/lib/tags/mills-tags";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { LayoutGrid, Table2, Moon, Sun } from "lucide-react";
 
 const parameterOptions = [
   { value: "ore", label: "Руда (t/h)" },
@@ -22,70 +18,121 @@ const parameterOptions = [
   { value: "PulpHC", label: "Пулп ХЦ (m³/h)" },
 ];
 
+const ranges: { label: string; hours: number | undefined }[] = [
+  { label: "Смяна", hours: undefined },
+  { label: "1ч", hours: 1 },
+  { label: "8ч", hours: 8 },
+  { label: "24ч", hours: 24 },
+];
+
+const seg = (active: boolean) =>
+  `whitespace-nowrap rounded-full border px-3 py-1.5 text-sm transition-colors ${
+    active ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted"
+  }`;
+
 export default function MillsPage() {
   const millsList = useMemo(() => millsNames.map((mill) => mill.en), []);
   const [selectedParameter, setSelectedParameter] = useState("ore");
   const [selectedMill, setSelectedMill] = useState<string | null>(null);
+  const [view, setView] = useState<"cards" | "table">("cards");
+  const [hours, setHours] = useState<number | undefined>(undefined);
 
-  const handleMillClick = (millName: string) => {
-    setSelectedMill(millName);
-  };
+  const [dark, setDark] = useState(false);
 
-  const handleClosePopup = () => {
-    setSelectedMill(null);
-  };
+  useEffect(() => {
+    setDark(localStorage.getItem("mills-theme") === "dark");
+  }, []);
 
-  // Get Bulgarian name for the selected mill
-  const getMillBgName = (enName: string) => {
-    const mill = millsNames.find((m) => m.en === enName);
-    return mill?.bg || enName;
-  };
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem("mills-theme", dark ? "dark" : "light");
+    return () => document.documentElement.classList.remove("dark");
+  }, [dark]);
 
-  const currentParamLabel =
-    parameterOptions.find((p) => p.value === selectedParameter)?.label ??
-    selectedParameter;
+  const getMillBgName = (enName: string) =>
+    millsNames.find((m) => m.en === enName)?.bg || enName;
 
   return (
-    <div className="container mx-auto py-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+    <div className="container mx-auto px-4 py-4 sm:py-6">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Мелнично</h1>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-500 whitespace-nowrap">
-            Параметър:
-          </span>
-          <Select
-            value={selectedParameter}
-            onValueChange={setSelectedParameter}
-          >
-            <SelectTrigger className="w-[220px] bg-white">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {parameterOptions.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <button
+          onClick={() => setDark((d) => !d)}
+          aria-label="Toggle dark theme"
+          className="rounded-full border bg-background p-2 text-muted-foreground hover:bg-muted"
+        >
+          {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </button>
+        <div className="inline-flex rounded-full border bg-background p-0.5">
+          {(
+            [
+              ["cards", LayoutGrid, "Карти"],
+              ["table", Table2, "Таблица"],
+            ] as const
+          ).map(([v, Icon, l]) => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              aria-label={l}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${
+                view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span className="hidden sm:inline">{l}</span>
+            </button>
+          ))}
+        </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {millsList.map((mill) => (
-          <MillCard
-            key={`${mill}-${selectedParameter}`}
-            mill={mill}
-            selectedParameter={selectedParameter}
-            onClick={() => handleMillClick(mill)}
-          />
-        ))}
-      </div>
+      <MillsOverview mills={millsList} />
 
-      {/* Mill Detail Popup */}
+      {view === "cards" && (
+        <div className="mb-4 space-y-2">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            {parameterOptions.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => setSelectedParameter(opt.value)}
+                className={seg(opt.value === selectedParameter)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-gray-500">Период:</span>
+            {ranges.map((r) => (
+              <button key={r.label} onClick={() => setHours(r.hours)} className={seg(r.hours === hours)}>
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {view === "cards" ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6 xl:grid-cols-3 2xl:grid-cols-4">
+          {millsList.map((mill) => (
+            <MillCard
+              key={`${mill}-${selectedParameter}-${hours}`}
+              mill={mill}
+              selectedParameter={selectedParameter}
+              hours={hours}
+              trendUnit={/\(([^)]+)\)/.exec(parameterOptions.find((p) => p.value === selectedParameter)?.label ?? "")?.[1]}
+              onClick={() => setSelectedMill(mill)}
+            />
+          ))}
+        </div>
+      ) : (
+        <MillsTable mills={millsList} getBg={getMillBgName} onSelect={setSelectedMill} />
+      )}
+
       <MillDetailPopup
         isOpen={selectedMill !== null}
-        onClose={handleClosePopup}
+        onClose={() => setSelectedMill(null)}
         millName={selectedMill ? getMillBgName(selectedMill) : ""}
       />
     </div>

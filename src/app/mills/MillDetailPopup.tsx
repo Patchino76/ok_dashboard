@@ -287,7 +287,7 @@ const MillDetailPopup: React.FC<MillDetailPopupProps> = ({ isOpen, onClose, mill
 
   const sumpFrac = Math.min(1, Math.max(0, Number(zumpfLevelData?.value ?? 0) / 2000)) || 0;
   const hasData = powerData?.value !== undefined && powerData?.value !== null;
-  const running = hasData && Number(powerData.value) > 5;
+  const running = hasData && Number(powerData.value) > 1500;
   const pumpRunning = Number(pumpRPMData?.value ?? 0) > 5;
   const oreOn = Number(oreData?.value ?? 0) > 0.5;
   const waterMillOn = Number(waterMillData?.value ?? 0) > 0.1;

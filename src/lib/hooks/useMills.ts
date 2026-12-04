@@ -49,15 +49,16 @@ export function useMillsTrendByTag(
   mill: string,
   tag: string,
   trendPoints: number = 500,
-  refreshInterval: number = 20
+  refreshInterval: number = 20,
+  hours?: number
 ) {
   return useQuery<TrendDataPoint[]>({
-    queryKey: ["mills-trend-by-tag", mill, tag, trendPoints],
+    queryKey: ["mills-trend-by-tag", mill, tag, trendPoints, hours],
     queryFn: async () => {
       const response = await apiClient.get<TrendDataPoint[]>(
         `/mills/trend-by-tag`,
         {
-          params: { mill, tag, trendPoints },
+          params: { mill, tag, trendPoints, ...(hours ? { hours } : {}) },
         }
       );
       return response.data;

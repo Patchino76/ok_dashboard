@@ -97,25 +97,28 @@ class MillsUtils:
         Returns:
             List[Dict]: List of timestamp and value pairs
         """
-        from tags_definition import mills_tags
+        from tags_definition import mills_tags, mills_trend_tags
         
         try:
             # Find the tag ID for the given mill from specified tag list
-            mill_tag = next((item for item in mills_tags[tag] if item["name"] == mill), None)
+            tag_list = mills_tags.get(tag) or mills_trend_tags.get(tag) or []
+            mill_tag = next((item for item in tag_list if item["name"] == mill), None)
             if mill_tag is None:
                 return []
                 
             tag_id = mill_tag["id"]
             
             # Use hours if provided, otherwise calculate from trend_points
+            points = None
             if hours is not None:
-                fetch_hours = max(12, hours)
+                fetch_hours = max(1, hours)
+                points = trend_points if fetch_hours > 12 else None
             else:
                 # Calculate hours based on trend_points (assuming ~1 point per minute)
                 fetch_hours = max(12, (trend_points // 60) + 1)
             
             # Get trend data from the database manager
-            trend_result = self.db_manager.get_tag_trend(tag_id, hours=fetch_hours)
+            trend_result = self.db_manager.get_tag_trend(tag_id, hours=fetch_hours, points=points)
             
             # Transform the data into the expected format
             result = []
