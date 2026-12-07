@@ -137,16 +137,38 @@ export function TrendDialog({
       .map((item) => item.value)
       .filter((value): value is number => typeof value === "number");
     if (values.length === 0) {
-      return { low: 0, high: 0, average: 0, switches: 0 };
+      return { low: 0, high: 0, average: 0, switches: 0, runHours: 0, runPct: 0 };
     }
     const low = Math.min(...values);
     const high = Math.max(...values);
     const average =
       values.reduce((sum, value) => sum + value, 0) / values.length;
     const switches = values.filter(
-      (value, index) => index > 0 && value !== values[index - 1],
+      (value, index) =>
+        index > 0 && value >= 0.5 && values[index - 1] < 0.5,
     ).length;
-    return { low, high, average, switches };
+    let runMs = 0;
+    const pts = visibleData.filter(
+      (item) => typeof item.value === "number",
+    );
+    for (let i = 0; i < pts.length - 1; i++) {
+      if ((pts[i].value as number) >= 0.5)
+        runMs +=
+          new Date(pts[i + 1].timestamp).getTime() -
+          new Date(pts[i].timestamp).getTime();
+    }
+    const spanMs = pts.length
+      ? new Date(pts[pts.length - 1].timestamp).getTime() -
+        new Date(pts[0].timestamp).getTime()
+      : 0;
+    return {
+      low,
+      high,
+      average,
+      switches,
+      runHours: runMs / 3_600_000,
+      runPct: spanMs > 0 ? (runMs / spanMs) * 100 : average * 100,
+    };
   }, [visibleData]);
 
   const color = colors[measurement?.tone ?? "fresh"] ?? colors.fresh;
@@ -372,16 +394,19 @@ export function TrendDialog({
             </div>
             <div
               className={`grid gap-2 ${
-                isBoolean ? "grid-cols-2" : "grid-cols-3"
+                isBoolean && !isPump ? "grid-cols-2" : "grid-cols-3"
               }`}
             >
               {(isBoolean
                 ? [
                     [
                       isPump ? "Време в работа" : "Активно",
-                      `${(stats.average * 100).toFixed(0)} %`,
+                      `${stats.runPct.toFixed(0)} %`,
                     ],
-                    ["Превключвания", String(stats.switches)],
+                    [isPump ? "Включвания" : "Активирания", String(stats.switches)],
+                    ...(isPump
+                      ? [["Моточасове", `${stats.runHours.toFixed(1)} ч`]]
+                      : []),
                   ]
                 : [
                     ["Мин", formatValue(stats.low, measurement.unit)],

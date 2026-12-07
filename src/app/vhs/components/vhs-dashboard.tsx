@@ -286,6 +286,307 @@ export function VhsDashboard() {
 
         <section className="group/section space-y-3 rounded-2xl p-2 ring-1 ring-transparent transition-all duration-300 ease-out hover:bg-white/[0.08] hover:ring-white/30 hover:shadow-lg hover:shadow-black/30 active:bg-white/[0.09] active:ring-white/25">
           <SectionHeading
+            title="Оборотна вода"
+            subtitle="Помпени станции и резервоари"
+            tone="recycle"
+          />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <StationCard
+              title="Плаваща ПС „Сулуджа дере“"
+              tone="recycle"
+              status={
+                <PumpCountBadge
+                  total={suldjaderePumps.length}
+                  running={pumpCount(suldjaderePumps)}
+                />
+              }
+            >
+              <SemiGauge
+                name="Мътност"
+                value={num("VHS_SUSPENDEDSOLID-SULUDVADERE")}
+                max={500}
+                ticks={[0, 250, 500]}
+                unit="mg/l"
+                decimals={1}
+                tone="recycle"
+                tag="VHS_SUSPENDEDSOLID-SULUDVADERE"
+                onSelect={selectMeasurement}
+              />
+              <div className="grid grid-cols-4 gap-1.5 justify-items-center">
+                <LevelGauge
+                  name="Понтон 1"
+                  value={num("VHS_LIT426")}
+                  tone="recycle"
+                  centered
+                  tag="VHS_LIT426"
+                  onSelect={selectMeasurement}
+                />
+                <LevelGauge
+                  name="Понтон 2"
+                  value={num("VHS_LIT427")}
+                  tone="recycle"
+                  centered
+                  tag="VHS_LIT427"
+                  onSelect={selectMeasurement}
+                />
+                <LevelGauge
+                  name="Понтон 3"
+                  value={num("VHS_LIT428")}
+                  tone="recycle"
+                  centered
+                  tag="VHS_LIT428"
+                  onSelect={selectMeasurement}
+                />
+                <LevelGauge
+                  name="Понтон 4"
+                  value={num("VHS_LIT429")}
+                  tone="recycle"
+                  centered
+                  tag="VHS_LIT429"
+                  onSelect={selectMeasurement}
+                />
+              </div>
+              <MirkovoSchematic
+                tone="recycle"
+                hideTop
+                dialMax={10}
+                pressure={num("VHS_SULDJADERE_TOTAL_PRESURE")}
+                pressureTag="VHS_SULDJADERE_TOTAL_PRESURE"
+                valves={[
+                  ["V421", "VHS_PIT421"],
+                  ["V422", "VHS_PIT422"],
+                  ["V423", "VHS_PIT423"],
+                ].map(([n, pt]) => ({
+                  name: n,
+                  tag: `VHS_SULDJADERE_VALVE_${n}`,
+                  value: num(`VHS_SULDJADERE_VALVE_${n}`),
+                  pressure: num(pt),
+                  pressureTag: pt,
+                }))}
+                pumps={[
+                  { ...pump("P1", "VHS_PM421_ON"), temps: pumpTemps("VHS_PM421") },
+                  { ...pump("P2", "VHS_PM422_ON"), temps: pumpTemps("VHS_PM422") },
+                  { ...pump("P3", "VHS_PM423_ON"), temps: pumpTemps("VHS_PM423") },
+                ]}
+                extraPumps={[
+                  { ...pump("PV424", "VHS_PV424_ON"), small: true },
+                  { ...pump("PV425", "VHS_PV425_ON"), small: true },
+                ]}
+                station="Плаваща ПС Сулуджа дере"
+                onSelect={selectMeasurement}
+              />
+            </StationCard>
+            <StationCard
+              title="ПС Мирково · оборотна"
+              tone="recycle"
+              status={
+                <PumpCountBadge
+                  total={mirkovoRecyclePumps.length}
+                  running={pumpCount(mirkovoRecyclePumps)}
+                />
+              }
+            >
+              <SemiGauge
+                name="Мътност"
+                value={num("VHS_LORAWAN_NTU_66B0")}
+                max={15}
+                ticks={[0, 7.5, 15]}
+                unit="mg/l"
+                decimals={2}
+                tone="recycle"
+                tag="VHS_LORAWAN_NTU_66B0"
+                onSelect={selectMeasurement}
+              />
+              <MirkovoSchematic
+                tone="recycle"
+                level={num("VHS_LIT120")}
+                levelTag="VHS_LIT120"
+                inletContent={
+                  <>
+                    <Readout
+                      name="Дебит"
+                      value={num("VHS9_HVOSTOPROVOD_SONARTRAC03")}
+                      unit="l/s"
+                      tag="VHS9_HVOSTOPROVOD_SONARTRAC03"
+                      tone="recycle"
+                      decimals={1}
+                      onSelect={selectMeasurement}
+                    />
+                    <Readout
+                      name="Обем"
+                      value={num("VHS9_HVOSTOPROVOD_SONARTRAC03_TOT")}
+                      unit="m³"
+                      tag="VHS9_HVOSTOPROVOD_SONARTRAC03_TOT"
+                      tone="recycle"
+                      decimals={0}
+                      onSelect={selectMeasurement}
+                    />
+                  </>
+                }
+                pressure={num("VHS_PIT126")}
+                pressureTag="VHS_PIT126"
+                valves={["V121", "V122", "V123", "V124"].map((n) => ({
+                  name: n,
+                  tag: `VHS_MIRKOVO_VALVE_${n}`,
+                  value: num(`VHS_MIRKOVO_VALVE_${n}`),
+                }))}
+                pumps={[
+                  { ...pump("P1", "VHS_PM121_ON"), temps: pumpTemps("VHS_PM121") },
+                  { ...pump("P2", "VHS_PM122_ON"), temps: pumpTemps("VHS_PM122") },
+                  { ...pump("P3", "VHS_PM123_ON"), temps: pumpTemps("VHS_PM123") },
+                  { ...pump("P4", "VHS_PM124_ON"), temps: pumpTemps("VHS_PM124") },
+                ]}
+                extraPumps={[
+                  { ...pump("PD131", "VHS_PD131_ON"), small: true },
+                  { ...pump("PD561", "VHS_PD561_ON"), small: true },
+                ]}
+                station="ПС Мирково · оборотна"
+                onSelect={selectMeasurement}
+              />
+            </StationCard>
+            <StationCard
+              title="Резервоар оборотна вода"
+              tone="recycle"
+              className="sm:col-span-2"
+            >
+              <ReservoirSchematic
+                onSelect={selectMeasurement}
+                top={[
+                  {
+                    name: "Резервоар 1",
+                    tag: "VHS_LIT702_1_PV",
+                    value: num("VHS_LIT702_1_PV"),
+                  },
+                  {
+                    name: "Резервоар 2",
+                    tag: "VHS_LIT702_PV",
+                    value: num("VHS_LIT702_PV"),
+                  },
+                ]}
+                bottom={[
+                  {
+                    name: "Резервоар 3",
+                    tag: "VHS_LIT701_1_PV",
+                    value: num("VHS_LIT701_1_PV"),
+                  },
+                  {
+                    name: "Резервоар 4/5",
+                    weight: 1.6,
+                    tag: "VHS_LIT701",
+                    value: num("VHS_LIT701"),
+                    ph: num("VHS_RECYCLEDWATER_PH702"),
+                    phTag: "VHS_RECYCLEDWATER_PH702",
+                    temp: num("VHS_RECYCLEDWATER_TEMPERATURE"),
+                    tempTag: "VHS_RECYCLEDWATER_TEMPERATURE",
+                  },
+                  {
+                    name: "Резервоар 6",
+                    tag: "VHS_LIT701_2_PV",
+                    value: num("VHS_LIT701_2_PV"),
+                  },
+                ]}
+              />
+            </StationCard>
+            {SHOW_AYDERE_SECTION && (
+              <StationCard
+                title="Плаваща ПС „Ай дере“"
+                tone="recycle"
+                status={
+                  bool("VHS_OA3") ? (
+                    <Badge variant="destructive">Аларма</Badge>
+                  ) : (
+                    <PumpCountBadge
+                      total={ayderePumps.length}
+                      running={pumpCount(ayderePumps)}
+                    />
+                  )
+                }
+              >
+                <div className="flex items-center gap-2">
+                  <LevelGauge
+                    name="Мътност"
+                    value={num("VHS_LIT320")}
+                    max={0.5}
+                    ticks={[0, 0.25, 0.5]}
+                    unit="g/l"
+                    decimals={2}
+                    tone="recycle"
+                    tag="VHS_LIT320"
+                    onSelect={selectMeasurement}
+                  />
+                  <StatGrid
+                    items={[
+                      {
+                        name: "Ниво A",
+                        value: fmt("VHS_LIT326"),
+                        unit: "m",
+                        tag: "VHS_LIT326",
+                      },
+                      {
+                        name: "Ниво B",
+                        value: fmt("VHS_LIT327"),
+                        unit: "m",
+                        tag: "VHS_LIT327",
+                      },
+                      {
+                        name: "Ниво C",
+                        value: fmt("VHS_LIT328"),
+                        unit: "m",
+                        tag: "VHS_LIT328",
+                      },
+                      {
+                        name: "Ниво D",
+                        value: fmt("VHS_LIT329"),
+                        unit: "m",
+                        tag: "VHS_LIT329",
+                      },
+                    ]}
+                    tone="recycle"
+                    onSelect={selectMeasurement}
+                    columns={2}
+                  />
+                </div>
+                <StatGrid
+                  items={[
+                    {
+                      name: "Налягане 1",
+                      value: fmt("VHS_PIT321"),
+                      unit: "bar",
+                      tag: "VHS_PIT321",
+                    },
+                    {
+                      name: "Налягане 2",
+                      value: fmt("VHS_PIT322"),
+                      unit: "bar",
+                      tag: "VHS_PIT322",
+                    },
+                    {
+                      name: "Налягане 3",
+                      value: fmt("VHS_PIT323"),
+                      unit: "bar",
+                      tag: "VHS_PIT323",
+                    },
+                  ]}
+                  tone="recycle"
+                  onSelect={selectMeasurement}
+                  columns={3}
+                />
+                <PumpStatus
+                  pumps={[
+                    pump("P1", "VHS_PM321_ON"),
+                    pump("P2", "VHS_PM322_ON"),
+                    pump("P3", "VHS_PM323_ON"),
+                  ]}
+                  station="Плаваща ПС Ай дере"
+                  onSelect={selectMeasurement}
+                />
+              </StationCard>
+            )}
+          </div>
+        </section>
+
+        <section className="group/section space-y-3 rounded-2xl p-2 ring-1 ring-transparent transition-all duration-300 ease-out hover:bg-white/[0.08] hover:ring-white/30 hover:shadow-lg hover:shadow-black/30 active:bg-white/[0.09] active:ring-white/25">
+          <SectionHeading
             title="Свежа вода"
             subtitle="Захранване, подаване и налягане"
             tone="fresh"
@@ -425,307 +726,6 @@ export function VhsDashboard() {
                 />
               </div>
             </StationCard>
-          </div>
-        </section>
-
-        <section className="group/section space-y-3 rounded-2xl p-2 ring-1 ring-transparent transition-all duration-300 ease-out hover:bg-white/[0.08] hover:ring-white/30 hover:shadow-lg hover:shadow-black/30 active:bg-white/[0.09] active:ring-white/25">
-          <SectionHeading
-            title="Оборотна вода"
-            subtitle="Помпени станции и резервоари"
-            tone="recycle"
-          />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <StationCard
-              title="Плаваща ПС „Сулуджа дере“"
-              tone="recycle"
-              status={
-                <PumpCountBadge
-                  total={suldjaderePumps.length}
-                  running={pumpCount(suldjaderePumps)}
-                />
-              }
-            >
-              <SemiGauge
-                name="Мътност"
-                value={num("VHS_LIT420")}
-                max={0.5}
-                ticks={[0, 0.25, 0.5]}
-                unit="g/l"
-                decimals={2}
-                tone="recycle"
-                tag="VHS_LIT420"
-                onSelect={selectMeasurement}
-              />
-              <div className="grid grid-cols-4 gap-1.5 justify-items-center">
-                <LevelGauge
-                  name="Понтон 1"
-                  value={num("VHS_LIT426")}
-                  tone="recycle"
-                  centered
-                  tag="VHS_LIT426"
-                  onSelect={selectMeasurement}
-                />
-                <LevelGauge
-                  name="Понтон 2"
-                  value={num("VHS_LIT427")}
-                  tone="recycle"
-                  centered
-                  tag="VHS_LIT427"
-                  onSelect={selectMeasurement}
-                />
-                <LevelGauge
-                  name="Понтон 3"
-                  value={num("VHS_LIT428")}
-                  tone="recycle"
-                  centered
-                  tag="VHS_LIT428"
-                  onSelect={selectMeasurement}
-                />
-                <LevelGauge
-                  name="Понтон 4"
-                  value={num("VHS_LIT429")}
-                  tone="recycle"
-                  centered
-                  tag="VHS_LIT429"
-                  onSelect={selectMeasurement}
-                />
-              </div>
-              <MirkovoSchematic
-                tone="recycle"
-                hideTop
-                dialMax={10}
-                pressure={num("VHS_SULDJADERE_TOTAL_PRESURE")}
-                pressureTag="VHS_SULDJADERE_TOTAL_PRESURE"
-                valves={[
-                  ["V421", "VHS_PIT421"],
-                  ["V422", "VHS_PIT422"],
-                  ["V423", "VHS_PIT423"],
-                ].map(([n, pt]) => ({
-                  name: n,
-                  tag: `VHS_SULDJADERE_VALVE_${n}`,
-                  value: num(`VHS_SULDJADERE_VALVE_${n}`),
-                  pressure: num(pt),
-                  pressureTag: pt,
-                }))}
-                pumps={[
-                  { ...pump("P1", "VHS_PM421_ON"), temps: pumpTemps("VHS_PM421") },
-                  { ...pump("P2", "VHS_PM422_ON"), temps: pumpTemps("VHS_PM422") },
-                  { ...pump("P3", "VHS_PM423_ON"), temps: pumpTemps("VHS_PM423") },
-                ]}
-                extraPumps={[
-                  { ...pump("PV424", "VHS_PV424_ON"), small: true },
-                  { ...pump("PV425", "VHS_PV425_ON"), small: true },
-                ]}
-                station="Плаваща ПС Сулуджа дере"
-                onSelect={selectMeasurement}
-              />
-            </StationCard>
-            <StationCard
-              title="ПС Мирково · оборотна"
-              tone="recycle"
-              status={
-                <PumpCountBadge
-                  total={mirkovoRecyclePumps.length}
-                  running={pumpCount(mirkovoRecyclePumps)}
-                />
-              }
-            >
-              <SemiGauge
-                name="Мътност"
-                value={num("VHS_LORAWAN_NTU_66B0")}
-                max={15}
-                ticks={[0, 7.5, 15]}
-                unit="g/l"
-                decimals={2}
-                tone="recycle"
-                tag="VHS_LORAWAN_NTU_66B0"
-                onSelect={selectMeasurement}
-              />
-              <MirkovoSchematic
-                tone="recycle"
-                level={num("VHS_LIT120")}
-                levelTag="VHS_LIT120"
-                inletContent={
-                  <>
-                    <Readout
-                      name="Дебит"
-                      value={num("VHS9_HVOSTOPROVOD_SONARTRAC03")}
-                      unit="l/s"
-                      tag="VHS9_HVOSTOPROVOD_SONARTRAC03"
-                      tone="recycle"
-                      decimals={1}
-                      onSelect={selectMeasurement}
-                    />
-                    <Readout
-                      name="Обем"
-                      value={num("VHS9_HVOSTOPROVOD_SONARTRAC03_TOT")}
-                      unit="m³"
-                      tag="VHS9_HVOSTOPROVOD_SONARTRAC03_TOT"
-                      tone="recycle"
-                      decimals={0}
-                      onSelect={selectMeasurement}
-                    />
-                  </>
-                }
-                pressure={num("VHS_PIT126")}
-                pressureTag="VHS_PIT126"
-                valves={["V121", "V122", "V123", "V124"].map((n) => ({
-                  name: n,
-                  tag: `VHS_MIRKOVO_VALVE_${n}`,
-                  value: num(`VHS_MIRKOVO_VALVE_${n}`),
-                }))}
-                pumps={[
-                  { ...pump("P1", "VHS_PM121_ON"), temps: pumpTemps("VHS_PM121") },
-                  { ...pump("P2", "VHS_PM122_ON"), temps: pumpTemps("VHS_PM122") },
-                  { ...pump("P3", "VHS_PM123_ON"), temps: pumpTemps("VHS_PM123") },
-                  { ...pump("P4", "VHS_PM124_ON"), temps: pumpTemps("VHS_PM124") },
-                ]}
-                extraPumps={[
-                  { ...pump("PD131", "VHS_PD131_ON"), small: true },
-                  { ...pump("PD561", "VHS_PD561_ON"), small: true },
-                ]}
-                station="ПС Мирково · оборотна"
-                onSelect={selectMeasurement}
-              />
-            </StationCard>
-            <StationCard
-              title="Резервоар оборотна вода"
-              tone="recycle"
-              className="sm:col-span-2"
-            >
-              <ReservoirSchematic
-                onSelect={selectMeasurement}
-                top={[
-                  {
-                    name: "Резервоар 1",
-                    tag: "VHS_LIT701_1_PV",
-                    value: num("VHS_LIT701_1_PV"),
-                  },
-                  {
-                    name: "Резервоар 2",
-                    tag: "VHS_LIT702_PV",
-                    value: num("VHS_LIT702_PV"),
-                  },
-                ]}
-                bottom={[
-                  {
-                    name: "Резервоар 3",
-                    tag: "VHS_LIT702_1_PV",
-                    value: num("VHS_LIT702_1_PV"),
-                  },
-                  {
-                    name: "Резервоар 4",
-                    tag: "VHS_LIT701",
-                    value: num("VHS_LIT701"),
-                    ph: num("VHS_RECYCLEDWATER_PH702"),
-                    phTag: "VHS_RECYCLEDWATER_PH702",
-                    temp: num("VHS_RECYCLEDWATER_TEMPERATURE"),
-                    tempTag: "VHS_RECYCLEDWATER_TEMPERATURE",
-                  },
-                  {
-                    name: "Резервоар 5",
-                    tag: "VHS_LIT701",
-                    value: num("VHS_LIT701"),
-                  },
-                  { name: "Резервоар 6", value: null },
-                ]}
-              />
-            </StationCard>
-            {SHOW_AYDERE_SECTION && (
-              <StationCard
-                title="Плаваща ПС „Ай дере“"
-                tone="recycle"
-                status={
-                  bool("VHS_OA3") ? (
-                    <Badge variant="destructive">Аларма</Badge>
-                  ) : (
-                    <PumpCountBadge
-                      total={ayderePumps.length}
-                      running={pumpCount(ayderePumps)}
-                    />
-                  )
-                }
-              >
-                <div className="flex items-center gap-2">
-                  <LevelGauge
-                    name="Мътност"
-                    value={num("VHS_LIT320")}
-                    max={0.5}
-                    ticks={[0, 0.25, 0.5]}
-                    unit="g/l"
-                    decimals={2}
-                    tone="recycle"
-                    tag="VHS_LIT320"
-                    onSelect={selectMeasurement}
-                  />
-                  <StatGrid
-                    items={[
-                      {
-                        name: "Ниво A",
-                        value: fmt("VHS_LIT326"),
-                        unit: "m",
-                        tag: "VHS_LIT326",
-                      },
-                      {
-                        name: "Ниво B",
-                        value: fmt("VHS_LIT327"),
-                        unit: "m",
-                        tag: "VHS_LIT327",
-                      },
-                      {
-                        name: "Ниво C",
-                        value: fmt("VHS_LIT328"),
-                        unit: "m",
-                        tag: "VHS_LIT328",
-                      },
-                      {
-                        name: "Ниво D",
-                        value: fmt("VHS_LIT329"),
-                        unit: "m",
-                        tag: "VHS_LIT329",
-                      },
-                    ]}
-                    tone="recycle"
-                    onSelect={selectMeasurement}
-                    columns={2}
-                  />
-                </div>
-                <StatGrid
-                  items={[
-                    {
-                      name: "Налягане 1",
-                      value: fmt("VHS_PIT321"),
-                      unit: "bar",
-                      tag: "VHS_PIT321",
-                    },
-                    {
-                      name: "Налягане 2",
-                      value: fmt("VHS_PIT322"),
-                      unit: "bar",
-                      tag: "VHS_PIT322",
-                    },
-                    {
-                      name: "Налягане 3",
-                      value: fmt("VHS_PIT323"),
-                      unit: "bar",
-                      tag: "VHS_PIT323",
-                    },
-                  ]}
-                  tone="recycle"
-                  onSelect={selectMeasurement}
-                  columns={3}
-                />
-                <PumpStatus
-                  pumps={[
-                    pump("P1", "VHS_PM321_ON"),
-                    pump("P2", "VHS_PM322_ON"),
-                    pump("P3", "VHS_PM323_ON"),
-                  ]}
-                  station="Плаваща ПС Ай дере"
-                  onSelect={selectMeasurement}
-                />
-              </StationCard>
-            )}
           </div>
         </section>
 

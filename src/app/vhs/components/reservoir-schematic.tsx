@@ -11,6 +11,7 @@ export type ReservoirTank = {
   phTag?: string;
   temp?: number | null;
   tempTag?: string;
+  weight?: number;
 };
 
 const TICKS = [0, 1, 2, 3, 4];
@@ -100,7 +101,10 @@ function Tank({
     value != null && onSelect({ name, value, unit, tone: "recycle", tag });
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
+    <div
+      className="flex min-w-0 flex-col items-center gap-1"
+      style={{ flex: `${tank.weight ?? 1} 1 0%` }}
+    >
       <span className="text-[10px] text-slate-400">{tank.name}</span>
       <div className="flex w-full items-stretch gap-1">
         <div className="flex h-28 w-5 shrink-0 flex-col justify-between py-0.5 text-right text-[9px] leading-none text-slate-400">
@@ -166,6 +170,11 @@ export function ReservoirSchematic({
   onSelect: (m: Measurement) => void;
 }) {
   const n = bottom.length;
+  const weights = bottom.map((t) => t.weight ?? 1);
+  const total = weights.reduce((a, b) => a + b, 0);
+  const unit = `(100% - ${(n - 1) * 8}px) / ${total}`;
+  const startOf = (i: number) =>
+    `${weights.slice(0, i).reduce((a, b) => a + b, 0)} * (${unit}) + ${i * 8}px`;
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-stretch gap-1">
@@ -190,8 +199,8 @@ export function ReservoirSchematic({
         {bottom.slice(0, -1).map((t, i) => (
           <UConnector
             key={t.name}
-            left={`calc((100% - ${(n - 1) * 8}px) / ${n} * ${i + 0.5} + ${i * 8}px + 12px - 1.5px)`}
-            width={`calc((100% - ${(n - 1) * 8}px) / ${n} + 8px + 3px)`}
+            left={`calc(${startOf(i)} + ${weights[i] / 2} * (${unit}) + 12px - 1.5px)`}
+            width={`calc(${(weights[i] + weights[i + 1]) / 2} * (${unit}) + 8px + 3px)`}
           />
         ))}
       </div>
