@@ -174,6 +174,11 @@ export function TrendDialog({
       data.length > 0 &&
       data.every((point) => point.value === 0 || point.value === 1));
 
+  const yPad =
+    (stats.high - stats.low) * 0.1 ||
+    Math.max(Math.abs(stats.high) * 0.01, 0.5);
+  const yDomain: [number, number] | undefined =
+    hasData && !isBoolean ? [stats.low - yPad, stats.high + yPad] : undefined;
   const zoomable = !isBoolean;
   const dragLabel = (e: any): number | null => {
     const v = e?.activeLabel;
@@ -308,7 +313,7 @@ export function TrendDialog({
                       tickLine={false}
                       axisLine={false}
                       tick={{ fill: "#94a3b8", fontSize: 10 }}
-                      domain={isBoolean ? [0, 1] : undefined}
+                      domain={isBoolean ? [0, 1] : yDomain}
                       ticks={isBoolean ? [0, 1] : undefined}
                       allowDecimals={!isBoolean}
                       tickFormatter={(value: number) =>
