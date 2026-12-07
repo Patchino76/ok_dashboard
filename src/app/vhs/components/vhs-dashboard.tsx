@@ -292,86 +292,6 @@ export function VhsDashboard() {
           />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <StationCard
-              title="Електрозахранване · ВХС подстанция"
-              tone="power"
-              className="col-span-full"
-            >
-              <StatGrid
-                tone="power"
-                onSelect={selectMeasurement}
-                columns={2}
-                items={[
-                  {
-                    name: "Сума",
-                    value: fmt("VHS_SUM_POWER", 3),
-                    unit: "MW",
-                    tag: "VHS_SUM_POWER",
-                  },
-                  {
-                    name: "ПС Карлиево",
-                    value: fmt("OK_E3_P_PS_KARLIEVO", 3),
-                    unit: "MW",
-                    tag: "OK_E3_P_PS_KARLIEVO",
-                  },
-                  {
-                    name: "Помпени 1",
-                    value: fmt("OK_E4_P_PS1", 3),
-                    unit: "MW",
-                    tag: "OK_E4_P_PS1",
-                  },
-                  {
-                    name: "Помпени 2",
-                    value: fmt("OK_E5_P_PS2", 3),
-                    unit: "MW",
-                    tag: "OK_E5_P_PS2",
-                  },
-                ]}
-              />
-              <StatGrid
-                tone="power"
-                onSelect={selectMeasurement}
-                columns={3}
-                items={[
-                  {
-                    name: "ВХС 1.1",
-                    value: fmt("OK_E4_PS1_V1", 2),
-                    unit: "kV",
-                    tag: "OK_E4_PS1_V1",
-                  },
-                  {
-                    name: "ВХС 1.2",
-                    value: fmt("OK_E5_PS2_V1", 2),
-                    unit: "kV",
-                    tag: "OK_E5_PS2_V1",
-                  },
-                  {
-                    name: "ВХС 2.1",
-                    value: fmt("OK_E4_PS1_V2", 2),
-                    unit: "kV",
-                    tag: "OK_E4_PS1_V2",
-                  },
-                  {
-                    name: "ВХС 2.2",
-                    value: fmt("OK_E5_PS2_V2", 2),
-                    unit: "kV",
-                    tag: "OK_E5_PS2_V2",
-                  },
-                  {
-                    name: "ВХС 3.1",
-                    value: fmt("OK_E4_PS1_V3", 2),
-                    unit: "kV",
-                    tag: "OK_E4_PS1_V3",
-                  },
-                  {
-                    name: "ВХС 3.2",
-                    value: fmt("OK_E5_PS2_V3", 2),
-                    unit: "kV",
-                    tag: "OK_E5_PS2_V3",
-                  },
-                ]}
-              />
-            </StationCard>
-            <StationCard
               title="ПС Карлиево"
               tone="fresh"
               status={
@@ -1197,6 +1117,86 @@ export function VhsDashboard() {
                 />
               </StationCard>
             </div>
+            <StationCard
+              title="Електрозахранване · ВХС подстанция"
+              tone="power"
+              className="col-span-full"
+            >
+              <StatGrid
+                tone="power"
+                onSelect={selectMeasurement}
+                columns={2}
+                items={[
+                  {
+                    name: "Сума",
+                    value: fmt("VHS_SUM_POWER", 3),
+                    unit: "MW",
+                    tag: "VHS_SUM_POWER",
+                  },
+                  {
+                    name: "ПС Карлиево",
+                    value: fmt("OK_E3_P_PS_KARLIEVO", 3),
+                    unit: "MW",
+                    tag: "OK_E3_P_PS_KARLIEVO",
+                  },
+                  {
+                    name: "Помпени 1",
+                    value: fmt("OK_E4_P_PS1", 3),
+                    unit: "MW",
+                    tag: "OK_E4_P_PS1",
+                  },
+                  {
+                    name: "Помпени 2",
+                    value: fmt("OK_E5_P_PS2", 3),
+                    unit: "MW",
+                    tag: "OK_E5_P_PS2",
+                  },
+                ]}
+              />
+              <StatGrid
+                tone="power"
+                onSelect={selectMeasurement}
+                columns={3}
+                items={[
+                  {
+                    name: "ВХС 1.1",
+                    value: fmt("OK_E4_PS1_V1", 2),
+                    unit: "kV",
+                    tag: "OK_E4_PS1_V1",
+                  },
+                  {
+                    name: "ВХС 1.2",
+                    value: fmt("OK_E5_PS2_V1", 2),
+                    unit: "kV",
+                    tag: "OK_E5_PS2_V1",
+                  },
+                  {
+                    name: "ВХС 2.1",
+                    value: fmt("OK_E4_PS1_V2", 2),
+                    unit: "kV",
+                    tag: "OK_E4_PS1_V2",
+                  },
+                  {
+                    name: "ВХС 2.2",
+                    value: fmt("OK_E5_PS2_V2", 2),
+                    unit: "kV",
+                    tag: "OK_E5_PS2_V2",
+                  },
+                  {
+                    name: "ВХС 3.1",
+                    value: fmt("OK_E4_PS1_V3", 2),
+                    unit: "kV",
+                    tag: "OK_E4_PS1_V3",
+                  },
+                  {
+                    name: "ВХС 3.2",
+                    value: fmt("OK_E5_PS2_V3", 2),
+                    unit: "kV",
+                    tag: "OK_E5_PS2_V3",
+                  },
+                ]}
+              />
+            </StationCard>
           </div>
         </section>
 

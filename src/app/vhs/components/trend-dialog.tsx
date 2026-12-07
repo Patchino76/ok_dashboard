@@ -5,6 +5,7 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
+  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -70,6 +71,8 @@ export function TrendDialog({
 }) {
   const [range, setRange] = useState<(typeof ranges)[number]["label"]>("8 ч");
   const [autoNote, setAutoNote] = useState<string | null>(null);
+  const [zoom, setZoom] = useState<[number, number] | null>(null);
+  const [drag, setDrag] = useState<[number, number] | null>(null);
   const userPickedRef = useRef(false);
   const autoFromRef = useRef<string | null>(null);
 
@@ -78,6 +81,8 @@ export function TrendDialog({
     if (!open) {
       setRange("8 ч");
       setAutoNote(null);
+      setZoom(null);
+      setDrag(null);
       userPickedRef.current = false;
       autoFromRef.current = null;
     }
@@ -101,6 +106,16 @@ export function TrendDialog({
     [trend],
   );
 
+  useEffect(() => {
+    setZoom(null);
+    setDrag(null);
+  }, [range, measurement?.tag]);
+
+  const visibleData = useMemo(
+    () => (zoom ? data.slice(zoom[0], zoom[1] + 1) : data),
+    [data, zoom],
+  );
+
   const hasData = data.some((point) => point.value !== null);
 
   // No samples in the selected window? Widen it (8h -> 24h -> 7d -> 30d) until data shows up.
@@ -118,7 +133,7 @@ export function TrendDialog({
   }, [open, loading, fetching, hasData, range]);
 
   const stats = useMemo(() => {
-    const values = data
+    const values = visibleData
       .map((item) => item.value)
       .filter((value): value is number => typeof value === "number");
     if (values.length === 0) {
@@ -132,13 +147,19 @@ export function TrendDialog({
       (value, index) => index > 0 && value !== values[index - 1],
     ).length;
     return { low, high, average, switches };
-  }, [data]);
+  }, [visibleData]);
 
   const color = colors[measurement?.tone ?? "fresh"] ?? colors.fresh;
   // Sparse series (1-2 points) would otherwise yield duplicate tick values and duplicate React keys.
   const tickIndexes =
-    data.length > 0
-      ? Array.from(new Set([0, Math.floor(data.length / 2), data.length - 1]))
+    visibleData.length > 0
+      ? Array.from(
+          new Set([
+            visibleData[0].index,
+            visibleData[Math.floor(visibleData.length / 2)].index,
+            visibleData[visibleData.length - 1].index,
+          ]),
+        )
       : [];
 
   const tagDefinition = measurement?.tag
@@ -152,6 +173,18 @@ export function TrendDialog({
     (!tagDefinition &&
       data.length > 0 &&
       data.every((point) => point.value === 0 || point.value === 1));
+
+  const zoomable = !isBoolean;
+  const dragLabel = (e: any): number | null => {
+    const v = e?.activeLabel;
+    return v === undefined || v === null ? null : Number(v);
+  };
+  const finishDrag = () => {
+    if (drag && drag[0] !== drag[1]) {
+      setZoom([Math.min(drag[0], drag[1]), Math.max(drag[0], drag[1])]);
+    }
+    setDrag(null);
+  };
 
   const booleanLabel = (value: number) =>
     isPump ? (value >= 0.5 ? "Работи" : "Спряна") : value >= 0.5 ? "1" : "0";
@@ -198,6 +231,19 @@ export function TrendDialog({
         {autoNote ? (
           <p className="text-[11px] text-amber-300/80">{autoNote}</p>
         ) : null}
+        {zoom ? (
+          <button
+            type="button"
+            onClick={() => setZoom(null)}
+            className="self-start rounded-md border border-white/15 px-2 py-1 text-[11px] text-sky-300 hover:bg-white/10"
+          >
+            Нулирай мащаба
+          </button>
+        ) : zoomable && data.length > 2 ? (
+          <p className="text-[11px] text-slate-500">
+            Дръпнете върху графиката, за да увеличите период
+          </p>
+        ) : null}
         {measurement && (
           <>
             <div className="h-[240px] w-full">
@@ -212,8 +258,19 @@ export function TrendDialog({
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
-                    data={data}
+                    data={visibleData}
                     margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
+                    style={zoomable ? { userSelect: "none", cursor: "crosshair" } : undefined}
+                    onMouseDown={(e: any) => {
+                      const v = zoomable ? dragLabel(e) : null;
+                      if (v !== null) setDrag([v, v]);
+                    }}
+                    onMouseMove={(e: any) => {
+                      const v = dragLabel(e);
+                      if (drag && v !== null) setDrag([drag[0], v]);
+                    }}
+                    onMouseUp={finishDrag}
+                    onMouseLeave={() => setDrag(null)}
                   >
                     <defs>
                       <linearGradient
@@ -286,6 +343,15 @@ export function TrendDialog({
                             ]
                       }
                     />
+                    {drag && drag[0] !== drag[1] ? (
+                      <ReferenceArea
+                        x1={drag[0]}
+                        x2={drag[1]}
+                        strokeOpacity={0.4}
+                        fill={color}
+                        fillOpacity={0.2}
+                      />
+                    ) : null}
                     <Area
                       type={isBoolean ? "stepAfter" : "monotone"}
                       dataKey="value"
@@ -293,7 +359,7 @@ export function TrendDialog({
                       strokeWidth={2}
                       fill="url(#vhsTrendFill)"
                       isAnimationActive={false}
-                      dot={data.length <= 2}
+                      dot={visibleData.length <= 2}
                     />
                   </AreaChart>
                 </ResponsiveContainer>

@@ -286,6 +286,7 @@ function LevelTank({
   warning = false,
   axisSide = "left",
   nameAlign = "center",
+  nameDx = 0,
   tag,
   onSelect,
 }: {
@@ -301,6 +302,7 @@ function LevelTank({
   warning?: boolean;
   axisSide?: "left" | "right";
   nameAlign?: "left" | "center" | "right";
+  nameDx?: number;
   tag?: string;
   onSelect: (measurement: Measurement) => void;
 }) {
@@ -311,7 +313,7 @@ function LevelTank({
   const leftAxis = axisSide === "left";
   const nameX =
     nameAlign === "left"
-      ? x
+      ? x + nameDx
       : nameAlign === "right"
         ? x + width
         : x + width / 2;
@@ -431,7 +433,7 @@ export function TailingsSchematic({
   values: Record<string, number | null>;
   onSelect: (measurement: Measurement) => void;
 }) {
-  const rowStart = 186;
+  const rowStart = 298;
   const rowGap = 28;
   const westPipeX = 123;
   const eastPipeX = 297;
@@ -468,16 +470,31 @@ export function TailingsSchematic({
         </linearGradient>
       </defs>
 
-      <rect x="206" y="45" width="8" height="10" fill="url(#metal)" />
-      <path d="M198 76H222L262 102H158Z" fill="url(#metal)" />
+      {[185, 235].map((cx) => (
+        <g key={cx}>
+          <rect x={cx - 9} y="70" width="18" height="46" fill="url(#metal)" stroke="#ffffff22" />
+          <line x1={cx} x2={cx} y1="76" y2="112" stroke={pulpColor} strokeWidth="4" strokeLinecap="round" strokeDasharray="8 12" className="tailings-flow" />
+        </g>
+      ))}
+      {[
+        "M190 160V180C190 198 123 192 123 214",
+        "M230 160V180C230 198 297 192 297 214",
+      ].map((d) => (
+        <g key={d} fill="none">
+          <path d={d} stroke="#ffffff30" strokeWidth="22" />
+          <path d={d} stroke="#475569" strokeWidth="20" />
+          <path d={d} stroke="#64748b" strokeWidth="14" />
+          <path d={d} stroke={pulpColor} strokeWidth="4" strokeLinecap="round" strokeDasharray="8 12" className="tailings-flow" />
+        </g>
+      ))}
 
       {[westPipeX, eastPipeX].map((centerX) => (
         <g key={centerX}>
           <rect
             x={centerX - 9}
-            y="150"
+            y="258"
             width="18"
-            height={pipeBottom - 150}
+            height={pipeBottom - 258}
             rx="9"
             fill="url(#metal)"
             stroke="#ffffff22"
@@ -485,7 +502,7 @@ export function TailingsSchematic({
           <line
             x1={centerX}
             x2={centerX}
-            y1="162"
+            y1="270"
             y2={pipeBottom - 10}
             stroke={pulpColor}
             strokeWidth="4"
@@ -528,7 +545,7 @@ export function TailingsSchematic({
       ))}
 
       <LevelTank
-        x={40}
+        x={127}
         y={24}
         width={166}
         height={52}
@@ -541,12 +558,13 @@ export function TailingsSchematic({
         ]}
         name="Шахта 0"
         nameAlign="left"
+        nameDx={-32}
         tag="VHS_SHAHTA00"
         onSelect={onSelect}
       />
       <LevelTank
-        x={214}
-        y={24}
+        x={127}
+        y={110}
         width={166}
         height={52}
         value={num("VHS_SHAHTA_NOVA")}
@@ -557,14 +575,14 @@ export function TailingsSchematic({
           [2000, "2 m"],
         ]}
         name="Нова шахта 3"
-        nameAlign="right"
-        axisSide="right"
+        nameAlign="left"
+        nameDx={-32}
         tag="VHS_SHAHTA_NOVA"
         onSelect={onSelect}
       />
       <LevelTank
         x={40}
-        y={102}
+        y={214}
         width={166}
         height={52}
         value={num("VHS_ZAPADNANITKA")}
@@ -582,7 +600,7 @@ export function TailingsSchematic({
       />
       <LevelTank
         x={214}
-        y={102}
+        y={214}
         width={166}
         height={52}
         value={num("VHS_SHAHTA_NITKA_IZTOK")}

@@ -84,7 +84,7 @@ export function MultiTrendDialog({
   });
   const loading = results.some((r) => r.isLoading);
 
-  const rows = useMemo(() => {
+  const allRows = useMemo(() => {
     const map = new Map<number, Record<string, number | null>>();
     series.forEach((s, i) => {
       (results[i]?.data ?? []).forEach((p) => {
@@ -98,6 +98,41 @@ export function MultiTrendDialog({
     return [...map.values()].sort((a, b) => (a.t as number) - (b.t as number));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results.map((r) => r.dataUpdatedAt).join(","), series]);
+
+  const [zoom, setZoom] = useState<[number, number] | null>(null);
+  const [sel, setSel] = useState<[number, number] | null>(null);
+  const downRef = useRef<{ x: number; frac: number } | null>(null);
+  const rows = useMemo(() => {
+    if (!zoom) return allRows;
+    const [z0, z1] = zoom;
+    const inside = allRows.filter((r) => (r.t as number) >= z0 && (r.t as number) <= z1);
+    const edge = (t: number) => {
+      const row: Record<string, number | null> = { t };
+      series.forEach((s) => {
+        let prev: [number, number] | null = null;
+        let next: [number, number] | null = null;
+        for (const r of allRows) {
+          const v = r[s.tag];
+          if (typeof v !== "number") continue;
+          const rt = r.t as number;
+          if (rt <= t) prev = [rt, v];
+          else {
+            next = [rt, v];
+            break;
+          }
+        }
+        if (prev && prev[0] === t) row[s.tag] = prev[1];
+        else if (prev && next)
+          row[s.tag] = prev[1] + ((next[1] - prev[1]) * (t - prev[0])) / (next[0] - prev[0]);
+        else if (prev || next) row[s.tag] = (prev ?? next)![1];
+      });
+      return row;
+    };
+    const out = [...inside];
+    if (!out.length || (out[0].t as number) > z0) out.unshift(edge(z0));
+    if ((out[out.length - 1].t as number) < z1) out.push(edge(z1));
+    return out;
+  }, [allRows, zoom, series]);
 
   const chart = useMemo(
     () => (
@@ -149,14 +184,17 @@ export function MultiTrendDialog({
   // Plot area inside the container: p-2 (8px) + YAxis width 36 on the left, 12px right margin.
   const PLOT_L = 44;
   const PLOT_R = 20;
-  const scrub = (clientX: number) => {
-    const el = plotRef.current;
-    if (!el || rows.length < 2) return;
-    const box = el.getBoundingClientRect();
-    const frac = Math.min(
+  const fracOf = (clientX: number) => {
+    const box = plotRef.current?.getBoundingClientRect();
+    if (!box) return 0;
+    return Math.min(
       1,
       Math.max(0, (clientX - box.left - PLOT_L) / (box.width - PLOT_L - PLOT_R)),
     );
+  };
+  const scrub = (clientX: number) => {
+    if (rows.length < 2) return;
+    const frac = fracOf(clientX);
     const target = t0 + frac * (t1 - t0);
     let best = 0;
     for (let i = 1; i < rows.length; i++)
@@ -219,6 +257,8 @@ export function MultiTrendDialog({
           setHours(24);
           setHidden(new Set());
           setCursor(null);
+          setZoom(null);
+          setSel(null);
         }
         onOpenChange(o);
       }}
@@ -248,7 +288,7 @@ export function MultiTrendDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center justify-between gap-2">
-          <Tabs value={`${hours}`} onValueChange={(v) => { setHours(Number(v)); setCursor(null); }}>
+          <Tabs value={`${hours}`} onValueChange={(v) => { setHours(Number(v)); setCursor(null); setZoom(null); }}>
             <TabsList className="grid w-full grid-cols-4">
               {ranges.map((r) => (
                 <TabsTrigger key={r.hours} value={`${r.hours}`}>
@@ -316,6 +356,19 @@ export function MultiTrendDialog({
           </div>
         ) : (
         <>
+        {zoom ? (
+          <button
+            type="button"
+            onClick={() => { setZoom(null); setCursor(null); }}
+            className="self-start rounded-md border border-white/15 px-2 py-1 text-[11px] text-sky-300 hover:bg-white/10"
+          >
+            Нулирай мащаба
+          </button>
+        ) : rows.length > 2 ? (
+          <p className="text-[11px] text-slate-500">
+            Дръпнете върху графиката, за да увеличите период
+          </p>
+        ) : null}
         <div
           ref={plotRef}
           className="relative h-[220px] w-full sm:h-[260px] rounded-lg border border-white/10 bg-slate-950/60 p-2"
@@ -345,12 +398,48 @@ export function MultiTrendDialog({
                 className="absolute inset-0 cursor-crosshair touch-none"
                 onPointerDown={(e) => {
                   e.currentTarget.setPointerCapture(e.pointerId);
+                  downRef.current = { x: e.clientX, frac: fracOf(e.clientX) };
                   scrub(e.clientX);
                 }}
                 onPointerMove={(e) => {
-                  if (e.pointerType === "mouse" || e.buttons) scrub(e.clientX);
+                  const d = downRef.current;
+                  if (d) {
+                    if (Math.abs(e.clientX - d.x) > 6) setSel([d.frac, fracOf(e.clientX)]);
+                    return;
+                  }
+                  if (e.pointerType === "mouse") scrub(e.clientX);
+                }}
+                onPointerUp={(e) => {
+                  const d = downRef.current;
+                  downRef.current = null;
+                  if (!d || !sel) {
+                    setSel(null);
+                    return;
+                  }
+                  const a = Math.min(sel[0], sel[1]);
+                  const b = Math.max(sel[0], sel[1]);
+                  setSel(null);
+                  if (b - a > 0.01) {
+                    setZoom([t0 + a * (t1 - t0), t0 + b * (t1 - t0)]);
+                    setCursor(null);
+                  } else scrub(e.clientX);
+                }}
+                onPointerCancel={() => {
+                  downRef.current = null;
+                  setSel(null);
                 }}
               />
+              {sel && (
+                <div
+                  className="pointer-events-none absolute rounded-sm bg-sky-400/20 ring-1 ring-sky-300/50"
+                  style={{
+                    top: 16,
+                    bottom: 30,
+                    left: `calc(${PLOT_L}px + (100% - ${PLOT_L + PLOT_R}px) * ${Math.min(sel[0], sel[1])})`,
+                    width: `calc((100% - ${PLOT_L + PLOT_R}px) * ${Math.abs(sel[1] - sel[0])})`,
+                  }}
+                />
+              )}
             </>
           )}
         </div>
